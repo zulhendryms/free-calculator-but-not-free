@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+  <link rel="stylesheet" href="calculator.css">
+</head>
+<body>
+
+  <!-- ══ MAIN APP ══════════════════════════════════════════ -->
+  <div class="wrapper">
+
+    <!-- HISTORY PANEL -->
+    <div class="history-panel" id="historyPanel">
+      <div class="history-header">
+        <span>History</span>
+        <button class="clear-history" onclick="clearHistory()" title="Hapus semua">&#10005;</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <p class="history-empty">Belum ada kalkulasi.</p>
+      </div>
+    </div>
+
+    <!-- HISTORY TOGGLE TAB -->
+    <button class="history-tab" id="historyTab" onclick="toggleHistory()" title="Toggle history">
+      <span class="tab-icon">&#9776;</span>
+      <span class="tab-label">History</span>
+    </button>
+
+    <!-- CALCULATOR -->
+    <div class="container" id="calcContainer">
+      <div class="display" id="display">
+        <div class="display-expr" id="displayExpr"></div>
+        <div class="display-val"  id="displayVal">0</div>
+      </div>
+      <div class="grid">
+        <!-- Row 1 -->
+        <div class="btn btn-func" onclick="handleBS()">&#9003;</div>
+        <div class="btn btn-func" onclick="handleAC()">AC</div>
+        <div class="btn btn-func" onclick="handleOp('%')">%</div>
+        <div class="btn btn-op"   onclick="handleOp('÷')">÷</div>
+        <!-- Row 2 -->
+        <div class="btn" onclick="handleNum('7')">7</div>
+        <div class="btn" onclick="handleNum('8')">8</div>
+        <div class="btn" onclick="handleNum('9')">9</div>
+        <div class="btn btn-op"   onclick="handleOp('×')">×</div>
+        <!-- Row 3 -->
+        <div class="btn" onclick="handleNum('4')">4</div>
+        <div class="btn" onclick="handleNum('5')">5</div>
+        <div class="btn" onclick="handleNum('6')">6</div>
+        <div class="btn btn-op"   onclick="handleOp('−')">−</div>
+        <!-- Row 4 -->
+        <div class="btn" onclick="handleNum('1')">1</div>
+        <div class="btn" onclick="handleNum('2')">2</div>
+        <div class="btn" onclick="handleNum('3')">3</div>
+        <div class="btn btn-op"   onclick="handleOp('+')">+</div>
+        <!-- Row 5 -->
+        <div class="btn btn-zero" onclick="handleNum('0')">0</div>
+        <div class="btn"          onclick="handleDot()">.</div>
+        <div class="btn btn-equal" onclick="handleEqual()">=</div>
+      </div>
+
+      <!-- Counter badge -->
+      <div class="calc-counter" id="calcCounter">
+        <span id="calcCountNum">0</span>/5 kalkulasi gratis
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ PRICING MODAL ═════════════════════════════════════ -->
+  <div class="modal-overlay" id="pricingOverlay" onclick="closePricingOnBg(event)">
+    <div class="modal pricing-modal">
+
+      <button class="modal-close" onclick="closePricing()">&#10005;</button>
+      <div class="modal-icon">&#9783;</div>
+      <h2 class="modal-title">Limit kalkulasi gratis habis</h2>
+      <p class="modal-sub">Kamu sudah memakai 5 kalkulasi gratis. Upgrade untuk menghitung tanpa batas &amp; akses fitur lebih.</p>
+
+      <div class="pricing-cards">
+
+        <!-- BASIC (free) -->
+        <div class="pricing-card" onclick="selectPlan('Basic','Rp 0','FREE')">
+          <div class="plan-name">Basic</div>
+          <div class="plan-badge-row">
+            <span class="plan-badge free">GRATIS</span>
+          </div>
+          <div class="plan-price">Rp 0 <span class="plan-period">/bulan</span></div>
+          <button class="plan-btn btn-basic" onclick="selectPlan('Basic','Rp 0','FREE');event.stopPropagation()">
+            Lanjut Gratis
+          </button>
+          <ul class="plan-features">
+            <li>&#10003; 5 kalkulasi per sesi</li>
+            <li>&#10003; Operasi dasar (+ − × ÷)</li>
+            <li>&#10003; History 5 entri terakhir</li>
+          </ul>
+        </div>
+
+        <!-- PRO -->
+        <div class="pricing-card" onclick="selectPlan('Pro','Rp 29.000','PRO')">
+          <div class="plan-name">Pro</div>
+          <div class="plan-badge-row">
+            <span class="plan-badge discount">−40%</span>
+            <span class="plan-original">Rp 49.000</span>
+          </div>
+          <div class="plan-price">Rp 29.000 <span class="plan-period">/bulan</span></div>
+          <button class="plan-btn btn-pro" onclick="selectPlan('Pro','Rp 29.000','PRO');event.stopPropagation()">
+            Upgrade ke Pro
+          </button>
+          <ul class="plan-features">
+            <li>&#10003; Kalkulasi tak terbatas</li>
+            <li>&#10003; History tak terbatas</li>
+            <li>&#10003; Export history ke CSV</li>
+          </ul>
+        </div>
+
+        <!-- ULTRA -->
+        <div class="pricing-card card-ultra" onclick="selectPlan('Ultra','Rp 59.000','ULTRA')">
+          <div class="plan-badge-top">PALING WORTH</div>
+          <div class="plan-name">Ultra</div>
+          <div class="plan-badge-row">
+            <span class="plan-badge discount">−50%</span>
+            <span class="plan-original muted">Rp 119.000</span>
+          </div>
+          <div class="plan-price">Rp 59.000 <span class="plan-period">/bulan</span></div>
+          <button class="plan-btn btn-ultra" onclick="selectPlan('Ultra','Rp 59.000','ULTRA');event.stopPropagation()">
+            Upgrade ke Ultra
+          </button>
+          <ul class="plan-features">
+            <li>&#10003; Semua fitur Pro</li>
+            <li>&#10003; Kalkulator saintifik</li>
+            <li>&#10003; UNLIMITED history selamanya</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <p class="modal-footer">
+        Dibayar via transfer bank &middot; Bisa dibatalkan kapan saja
+        &nbsp;<span class="modal-link" onclick="alert('Halaman detail belum tersedia.')">Bandingkan detail &rarr;</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ QR / PAYMENT MODAL ════════════════════════════════ -->
+  <div class="modal-overlay" id="qrOverlay" onclick="closeQROnBg(event)">
+    <div class="modal qr-modal">
+
+      <div class="qr-header">
+        <span class="qr-brand">CalcApp</span>
+        <button class="modal-close qr-close" onclick="closeQR()">&#10005;</button>
+      </div>
+
+      <div class="qr-body">
+        <div class="qr-amount-row">
+          <span class="qr-amount" id="qrAmount">Rp 29.000</span>
+        </div>
+        <div class="qr-orderid" id="qrOrderId">Order ID #CALC-PRO-000000</div>
+
+        <div class="qr-timer-bar">
+          <span class="qr-timer-label">Bayar dalam</span>
+          <span class="qr-timer" id="qrTimer">15:00</span>
+        </div>
+
+        <div class="qr-method-label">Transfer / QRIS</div>
+
+        <div class="qr-code-wrap">
+          <!--
+            Ganti src di bawah dengan path QR code asli Anda.
+            Contoh: src="qr-saya.png"
+          -->
+          <img src="qr_code.jpg" alt="QR Code Pembayaran" class="qr-img" id="qrImg"
+               onerror="this.style.display='none';document.getElementById('qrFallback').style.display='flex'">
+          <div class="qr-fallback" id="qrFallback">
+            <div class="qr-fallback-icon">&#9641;</div>
+            <p>Ganti <code>qr_code.jpg</code> dengan QR asli Anda</p>
+          </div>
+        </div>
+
+        <p class="qr-plan-label" id="qrPlanLabel">Plan: Pro &mdash; Rp 29.000/bulan</p>
+
+        <button class="qr-btn qr-download" onclick="alert('Download QRIS belum tersambung.')">
+          Download QRIS
+        </button>
+        <button class="qr-btn qr-check" onclick="alert('Mengecek status pembayaran...')">
+          Cek Status Pembayaran
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="calculator.js"></script>
+</body>
+</html>
